@@ -1,0 +1,42 @@
+# =============================================================================
+# Equium mining bot — docker-compose
+#
+# Usage:
+#   1. cp .env.example .env  &&  edit .env  (set RPC_URL, Telegram, etc.)
+#   2. ./scripts/gen-wallet.sh        # one-time — creates ./wallet/id.json
+#   3. docker compose up -d --build
+#   4. docker compose logs -f
+#
+# The ./wallet directory is the ONLY persistent state. Back it up.
+# =============================================================================
+services:
+  equium-miner:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: equium-miner:local
+    container_name: equium-miner
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./wallet:/wallet:ro
+    # Security: read-only root fs, no new privileges, drop all caps.
+    # The miner is pure userspace CPU work, it needs no capabilities.
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=64m
+    # Resource caps — tune for your VPS. On a 2-core box leave ~0.5 for the OS.
+    deploy:
+      resources:
+        limits:
+          cpus: "${DOCKER_CPU_LIMIT:-2.0}"
+          memory: "${DOCKER_MEM_LIMIT:-1g}"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"

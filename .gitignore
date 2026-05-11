@@ -1,0 +1,34 @@
+# Secrets & wallets — NEVER commit these
+.env
+.env.local
+*.key
+wallet.json
+keypair.json
+id.json
+data/
+wallets/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Build artifacts
+target/
+node_modules/
